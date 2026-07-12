@@ -22,88 +22,86 @@ class OtelKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-  margin: const EdgeInsets.all(10),
-  decoration: BoxDecoration(
-    borderRadius: BorderRadius.circular(16),
-  ),
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(16),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100), // 🔥 blur
-      child: Container(
-        color: const Color.fromARGB(255, 0, 17, 168).withOpacity(0.1), // 🔥 cam efekti
-        child: Column(
-          children: [
-            Image.network(
-              resimUrl,
-              height: 450,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-
-            ListTile(
-              title: Text(
-                ad,
-                style: const TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
+      margin: const EdgeInsets.all(10),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+          child: Container(
+            color: const Color.fromARGB(255, 0, 17, 168).withOpacity(0.1),
+            child: Column(
+              children: [
+                Image.network(
+                  resimUrl,
+                  height: 450,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
                 ),
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-  aciklama,
-  style: const TextStyle(
-    fontSize: 19,
-    fontWeight: FontWeight.w400,
-    color: Colors.black87,
-  ),
-),
 
-                  Row(
-                    children: List.generate(
-                      puan.round(),
-                      (index) => const Icon(Icons.star,
-                          color: Colors.amber, size: 18),
+                ListTile(
+                  title: Text(
+                    ad,
+                    style: const TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        aciklama,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black87,
+                        ),
+                      ),
 
-                 Text(
-  'Fiyat: $fiyat TL',
-  style: const TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.bold,
-    color: Color(0xFF0A1A44), 
-  ),
-),
-                ],
-              ),
+                      Row(
+                        children: List.generate(
+                          puan.round(),
+                          (index) => const Icon(
+                            Icons.star,
+                            color: Colors.amber,
+                            size: 18,
+                          ),
+                        ),
+                      ),
 
-              trailing: ElevatedButton(
-  onPressed: onSec,
-  style: ElevatedButton.styleFrom(
-    backgroundColor: const Color(0xFF0A1A44),
-    foregroundColor: Colors.white,
+                      Text(
+                        'Fiyat: $fiyat TL',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0A1A44),
+                        ),
+                      ),
+                    ],
+                  ),
 
-    minimumSize: const Size(155, 45), // 🔥 genişlik, yükseklik
+                  trailing: ElevatedButton(
+                    onPressed: onSec,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0A1A44),
+                      foregroundColor: Colors.white,
 
-    padding: const EdgeInsets.symmetric(
-      horizontal: 20,
-      vertical: 12,
-    ),
-  ),
-  child: const Text(
-    'Seç',
-    style: TextStyle(fontSize: 18), // 🔥 yazıyı da büyüttük
-  ),
-),
+                      minimumSize: const Size(155, 45),
+
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                    ),
+                    child: const Text('Seç', style: TextStyle(fontSize: 18)),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }

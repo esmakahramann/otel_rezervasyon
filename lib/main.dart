@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'screens/giris_ekrani.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-void main() {
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+  await Hive.openBox('rezervasyonlar');
+
   runApp(const OtelRezervasyonApp());
 }
 

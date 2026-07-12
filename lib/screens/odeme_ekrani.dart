@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'tesekkur_ekrani.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'rezervasyonlar_ekrani.dart';
 
 class OdemeEkrani extends StatefulWidget {
   final String otelAdi;
@@ -8,6 +10,7 @@ class OdemeEkrani extends StatefulWidget {
   final String kisi;
   final String yatak;
   final List<String> ozellikler;
+  final String otelResimUrl;
 
   const OdemeEkrani({
     super.key,
@@ -17,6 +20,7 @@ class OdemeEkrani extends StatefulWidget {
     required this.kisi,
     required this.yatak,
     required this.ozellikler,
+    required this.otelResimUrl,
   });
 
   @override
@@ -25,6 +29,11 @@ class OdemeEkrani extends StatefulWidget {
 
 class _OdemeEkraniState extends State<OdemeEkrani> {
   final _formKey = GlobalKey<FormState>();
+
+  final adController = TextEditingController();
+  final soyadController = TextEditingController();
+  final emailController = TextEditingController();
+  final telefonController = TextEditingController();
 
   int get vergi => (widget.fiyat * 0.10).toInt();
   int get toplam => widget.fiyat + vergi;
@@ -43,31 +52,26 @@ class _OdemeEkraniState extends State<OdemeEkrani> {
     );
   }
 
-  void rezervasyonYap() {
+  void rezervasyonYap() async {
     if (_formKey.currentState!.validate()) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Rezervasyon Başarılı'),
-          content: Text(
-            '${widget.otelAdi} - ${widget.odaTipi} rezervasyonunuz oluşturuldu.\nToplam: $toplam TL',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-  if (_formKey.currentState!.validate()) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const TesekkurEkrani(),
-      ),
-    );
-  }
-},
-              child: const Text('Tamam'),
-            ),
-          ],
-        ),
+      var box = Hive.box('rezervasyonlar');
+
+      await box.add({
+        'ad': adController.text,
+        'soyad': soyadController.text,
+        'telefon': telefonController.text,
+        'email': emailController.text,
+        'otelAdi': widget.otelAdi,
+        'odaTipi': widget.odaTipi,
+        'fiyat': toplam,
+        'kisi': widget.kisi,
+        'yatak': widget.yatak,
+        'tarih': DateTime.now().toString(),
+      });
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const TesekkurEkrani()),
       );
     }
   }
@@ -76,7 +80,34 @@ class _OdemeEkraniState extends State<OdemeEkrani> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7FB),
-      appBar: AppBar(title: const Text('Ödeme ve Rezervasyon')),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0A1A44),
+        foregroundColor: Colors.white,
+
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.list),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const RezervasyonlarEkrani(),
+                ),
+              );
+            },
+          ),
+        ],
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo2.jpg', height: 55),
+            const SizedBox(width: 10),
+            const Text(
+              'ÖDEME VE REZERVASYON',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Row(
@@ -88,50 +119,173 @@ class _OdemeEkraniState extends State<OdemeEkrani> {
                 key: _formKey,
                 child: ListView(
                   children: [
-                    const Text(
-                      'Giriş işlemini kim yapacak?',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.08),
+                            blurRadius: 15,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.person,
+                                color: Color(0xFF0A1A44),
+                                size: 30,
+                              ),
+                              SizedBox(width: 10),
+                              Text(
+                                'Misafir Bilgileri',
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0A1A44),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          TextFormField(
+                            controller: adController,
+                            decoration: InputDecoration(
+                              labelText: 'Ad',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          TextFormField(
+                            controller: soyadController,
+                            decoration: InputDecoration(
+                              labelText: 'Soyad',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          TextFormField(
+                            controller: emailController,
+                            decoration: InputDecoration(
+                              labelText: 'E-posta Adresi',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          TextFormField(
+                            controller: telefonController,
+                            decoration: InputDecoration(
+                              labelText: 'Telefon',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    inputAlan('Ad'),
-                    inputAlan('Soyad'),
-                    inputAlan('E-posta adresi'),
-                    inputAlan('Telefon numarası'),
 
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 25),
 
-                    const Text(
-                      'Ödeme Bilgileri',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.08),
+                            blurRadius: 15,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
-                    ),
-                    const Text('Güvenli işlem. Bilgileriniz korunur.'),
-                    const SizedBox(height: 20),
-                    inputAlan('Kart üzerindeki ad'),
-                    inputAlan('Kart numarası'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.credit_card,
+                                color: Color(0xFF0A1A44),
+                                size: 30,
+                              ),
+                              SizedBox(width: 10),
+                              Text(
+                                'Ödeme Bilgileri',
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0A1A44),
+                                ),
+                              ),
+                            ],
+                          ),
 
-                    Row(
-                      children: [
-                        Expanded(child: inputAlan('AA/YY')),
-                        const SizedBox(width: 12),
-                        Expanded(child: inputAlan('CVV')),
-                      ],
-                    ),
+                          const SizedBox(height: 6),
+                          const Text('🔒 Güvenli işlem. Bilgileriniz korunur.'),
 
-                    inputAlan('Fatura posta kodu'),
+                          const SizedBox(height: 20),
+                          inputAlan('Kart üzerindeki ad'),
+                          inputAlan('Kart numarası'),
 
-                    const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Expanded(child: inputAlan('AA/YY')),
+                              const SizedBox(width: 12),
+                              Expanded(child: inputAlan('CVV')),
+                            ],
+                          ),
 
-                    SizedBox(
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: rezervasyonYap,
-                        child: const Text('Rezervasyonu Tamamla'),
+                          inputAlan('Fatura posta kodu'),
+
+                          const SizedBox(height: 20),
+
+                          SizedBox(
+                            width: double.infinity,
+                            height: 55,
+                            child: ElevatedButton(
+                              onPressed: rezervasyonYap,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0A1A44),
+                                foregroundColor: Colors.white,
+                                elevation: 8,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              child: const Text(
+                                'Rezervasyonu Tamamla',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -152,62 +306,139 @@ class _OdemeEkraniState extends State<OdemeEkrani> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Image.network(
-                      'https://source.unsplash.com/600x350/?hotel-room',
-                      height: 180,
+                      widget.otelResimUrl,
+                      height: 450,
                       width: double.infinity,
                       fit: BoxFit.cover,
                     ),
-
                     Padding(
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             widget.otelAdi,
                             style: const TextStyle(
-                              fontSize: 22,
+                              fontSize: 26,
                               fontWeight: FontWeight.bold,
+                              color: Color(0xFF0A1A44),
                             ),
                           ),
 
                           const SizedBox(height: 8),
-                          Text('Seçilen oda: ${widget.odaTipi}'),
 
-                          const Divider(height: 30),
-
-                          Text('Kişi kapasitesi: ${widget.kisi}'),
-                          Text('Yatak: ${widget.yatak}'),
-
-                          const SizedBox(height: 10),
-
-                          ...widget.ozellikler.map(
-                            (ozellik) => Text('• $ozellik'),
-                          ),
-
-                          const Divider(height: 30),
-
-                          const Text(
-                            'Fiyat Detayları',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8ECF8),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              widget.odaTipi,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF0A1A44),
+                              ),
                             ),
                           ),
 
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 20),
 
-                          Text('Oda fiyatı: ${widget.fiyat} TL'),
-                          Text('Vergiler ve ücretler: $vergi TL'),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade300),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(
+                                      Icons.receipt_long,
+                                      color: Color(0xFF0A1A44),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Fiyat Detayları',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
 
-                          const SizedBox(height: 10),
+                                const SizedBox(height: 16),
 
-                          Text(
-                            'Toplam: $toplam TL',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF0A1A44),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text(
+                                      'Oda Fiyatı',
+                                      style: TextStyle(fontSize: 16),
+                                    ),
+                                    Text(
+                                      '${widget.fiyat} TL',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                const SizedBox(height: 10),
+
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text(
+                                      'Vergi ve Ücretler',
+                                      style: TextStyle(fontSize: 16),
+                                    ),
+                                    Text(
+                                      '$vergi TL',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                const Divider(height: 30),
+
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text(
+                                      'Toplam Tutar',
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      '$toplam TL',
+                                      style: const TextStyle(
+                                        fontSize: 26,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF0A1A44),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ],
